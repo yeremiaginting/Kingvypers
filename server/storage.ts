@@ -106,9 +106,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteKey(id: number): Promise<boolean> {
-    const result = await db.delete(keys).where(eq(keys.id, id)).returning();
+    // 1. hapus semua log yang berhubungan dengan key
+    await db.delete(logs).where(eq(logs.keyId, id));
+
+    // 2. baru hapus key
+    const result = await db
+      .delete(keys)
+      .where(eq(keys.id, id))
+      .returning();
+
     return result.length > 0;
   }
+
 
   async createLog(log: InsertLog): Promise<Log> {
     const [created] = await db.insert(logs).values(log).returning();

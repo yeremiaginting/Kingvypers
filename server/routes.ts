@@ -235,9 +235,6 @@ export async function registerRoutes(
 
       const updated = await storage.updateKey(id, {
         hwid: null,
-        status: "unused",
-        activatedAt: null,
-        expiresAt: null,
       });
       
       await storage.createLog({
@@ -280,7 +277,8 @@ export async function registerRoutes(
       }
 
       if (key.status === "active") {
-        if (key.hwid !== data.hwid) {
+        if (key.hwid && key.hwid !== data.hwid) {
+
           return res.status(403).json({
             success: false,
             message: "This key is already bound to another device",
